@@ -53,16 +53,21 @@ describe("workflow runner", () => {
     copy.steps = [
       {
         ...copy.steps[0],
-        prompt: "[FAIL] key=sk-super-secret-value",
         retry: { attempts: 2 },
       },
     ];
+    const leakyProvider: Provider = {
+      name: "leaky-fixture",
+      complete: async () => {
+        throw new Error("Bearer fixture-secret-for-redaction");
+      },
+    };
     const receipt = await runWorkflow(copy, {
-      provider: new DeterministicMockProvider(),
+      provider: leakyProvider,
       initialVariables: { topic: "agents" },
       clock: new FixedClock(),
     });
     expect(receipt.events[0]).toMatchObject({ status: "failed", attempt: 2 });
-    expect(receipt.events[0].error).not.toContain("super-secret");
+    expect(receipt.events[0].error).toBe("[REDACTED]");
   });
 });
