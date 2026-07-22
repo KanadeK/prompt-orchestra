@@ -1,32 +1,16 @@
-import {
-  cp,
-  mkdir,
-  readdir,
-  readFile,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 execSync("npm run build", { stdio: "inherit" });
 const root = "dist-release";
 const name = "prompt-orchestra-0.1.0-web";
 await rm(root, { recursive: true, force: true });
 await mkdir(root, { recursive: true });
 await cp("dist", join(root, name), { recursive: true });
-async function files(directory: string): Promise<string[]> {
-  const entries = await readdir(directory);
-  const nested = await Promise.all(
-    entries.map(async (entry) => {
-      const path = join(directory, entry);
-      return (await stat(path)).isDirectory() ? files(path) : [path];
-    }),
-  );
-  return nested.flat();
-}
-const payload = await files(join(root, name));
+const archive = `${name}.tar.gz`;
+execFileSync("tar", ["-czf", archive, name], { cwd: root });
+const payload = [join(root, archive)];
 const sums = await Promise.all(
   payload.map(
     async (file) =>

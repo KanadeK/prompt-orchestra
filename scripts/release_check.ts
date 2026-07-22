@@ -16,6 +16,8 @@ if (!readFileSync("CHANGELOG.md", "utf8").includes("## [0.1.0]"))
   fail("missing changelog entry");
 if (!existsSync("dist-release/SHA256SUMS.txt"))
   fail("missing release artifacts");
+if (!existsSync("dist-release/prompt-orchestra-0.1.0-web.tar.gz"))
+  fail("missing release archive");
 const banned = spawnSync(
   "git",
   [
