@@ -4,4 +4,5 @@ for (const command of [
   "npm run typecheck",
   "npm run test:coverage",
   "npm run build",
-]) execSync(command, { stdio: "inherit" });
+])
+  execSync(command, { stdio: "inherit" });
