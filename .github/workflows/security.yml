@@ -1,0 +1,13 @@
+name: Security
+on: [push, pull_request, schedule]
+permissions: { contents: read }
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: "! git grep -nEi '(sk-[a-z0-9_-]{12,}|api[_-]?key[=:][^[:space:]]+)' -- ':!docs/**'"

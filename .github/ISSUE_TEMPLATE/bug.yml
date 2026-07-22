@@ -1,0 +1,10 @@
+name: Bug report
+description: Report reproducible behavior
+body:
+  - type: textarea
+    attributes:
+      {
+        label: Reproduction,
+        description: Include workflow input and expected/actual receipt behavior.,
+      }
+    validations: { required: true }
