@@ -5,10 +5,12 @@ test("runs a research workflow and exports a receipt", async ({ page }) => {
   await page.getByRole("button", { name: "Run simulation" }).click();
   await expect(page.getByText("Replay receipt")).toBeVisible();
   await expect(page.getByText("succeeded").first()).toBeVisible();
-  await page.screenshot({
-    path: "docs/assets/prompt-orchestra-demo.png",
-    fullPage: true,
-  });
+  if (process.env.CAPTURE_DEMO === "1") {
+    await page.screenshot({
+      path: "docs/assets/prompt-orchestra-demo.png",
+      fullPage: true,
+    });
+  }
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export receipt" }).click();
   expect((await download).suggestedFilename()).toContain("receipt.json");

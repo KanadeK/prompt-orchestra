@@ -14,7 +14,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "demo": "tsx scripts/demo.ts",
-    "capture": "playwright test --grep 'runs a research workflow'",
+    "capture": "tsx scripts/capture.ts",
     "package": "tsx scripts/package_release.ts",
     "verify": "tsx scripts/verify.ts",
     "release-check": "tsx scripts/release_check.ts"
