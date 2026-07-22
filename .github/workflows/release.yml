@@ -2,6 +2,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to package and publish
+        required: true
+        type: string
 permissions: { contents: write }
 jobs:
   package:
@@ -14,5 +20,12 @@ jobs:
       - run: npm run verify
       - run: npx playwright install --with-deps chromium && npm run test:e2e
       - run: npm run package
-      - run: gh release create "${GITHUB_REF_NAME}" dist-release/* --verify-tag --generate-notes
-        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist-release/*.tar.gz dist-release/SHA256SUMS.txt --clobber
+          else
+            gh release create "$RELEASE_TAG" dist-release/*.tar.gz dist-release/SHA256SUMS.txt --verify-tag --generate-notes
+          fi
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          RELEASE_TAG: "${{ inputs.tag || github.ref_name }}"
