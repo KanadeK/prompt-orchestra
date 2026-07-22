@@ -24,6 +24,7 @@ const banned = spawnSync(
     "TODO|FIXME|NotImplemented|placeholder|coming soon|lorem ipsum",
     "--",
     ":!docs/ROADMAP.md",
+    ":!scripts/release_check.ts",
   ],
   { encoding: "utf8" },
 );
